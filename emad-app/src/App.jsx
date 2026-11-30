@@ -4,6 +4,9 @@ import { totals, monthly, fmt, ltr, batchCalc } from './calc'
 import { CONFIGS, NAV } from './config'
 import Entity from './Entity'
 import Records from './Records'
+import Report from './Report'
+import { bioOn, bioOff, bioSupported, bioEnable, bioUnlock } from './bio'
+import BackupCard, { useAutoBackup } from './BackupCard'
 
 const PIN_KEY = 'emad-pin-v1'
 const hash = async (s) => {
@@ -20,6 +23,10 @@ function Lock({ onOpen }) {
   const [pin, setPin] = useState('')
   const [pin2, setPin2] = useState('')
   const [err, setErr] = useState('')
+  const [bio] = useState(() => stored && bioOn())
+  const useBio = async () => {
+    try { await bioUnlock(); onOpen() } catch { setErr('لم يتم التحقق بالبصمة، تفضل بإدخال الرقم السري') }
+  }
   const submit = async (e) => {
     e.preventDefault()
     if (!stored) {
@@ -40,6 +47,7 @@ function Lock({ onOpen }) {
         {!stored && <input className="inp text-center tracking-widest" type="password" inputMode="numeric" placeholder="تفضل بإعادة كتابته" value={pin2} onChange={(e) => setPin2(e.target.value)} />}
         {err && <div className="text-red-400 text-sm">{err}</div>}
         <button className="btn w-full" type="submit">{stored ? 'تفضل بالدخول' : 'حفظ وتفضل بالدخول'}</button>
+        {bio && <button className="btn2 w-full" type="button" onClick={useBio}>الدخول بالبصمة أو الوجه</button>}
       </form>
     </div>
   )
@@ -131,7 +139,8 @@ function Reports({ d }) {
   const months = monthly(d)
   return (
     <div className="space-y-4">
-      <h3 className="gold font-bold">حسب الشهر</h3>
+      <Report d={d} />
+      <h3 className="gold font-bold pt-2">حسب الشهر</h3>
       {months.length === 0 && <div className="card p-6 text-center muted">لا توجد بيانات بعد، تفضل بإضافة أول عملية</div>}
       {months.map(([m, x]) => (
         <div key={m} className="card p-4 grid grid-cols-2 gap-1 text-sm">
@@ -194,15 +203,25 @@ function Settings({ d, dispatch, lock }) {
       } catch { alert('عذراً، الملف غير صالح') }
     })
   }
+  const [bioSup, setBioSup] = useState(false)
+  const [bioState, setBioState] = useState(bioOn())
+  const [bioNote, setBioNote] = useState('')
+  useEffect(() => { bioSupported().then(setBioSup) }, [])
+  const toggleBio = async () => {
+    setBioNote('')
+    if (bioState) { bioOff(); setBioState(false); setBioNote('تم إيقاف الدخول بالبصمة.'); return }
+    try { await bioEnable(); setBioState(true); setBioNote('تم تفعيل الدخول بالبصمة. الرقم السري يبقى متاحاً دائماً.') } catch { setBioNote('لم يتم التفعيل. تأكد من وجود بصمة أو قفل شاشة على الجهاز.') }
+  }
   const changePin = async () => {
     const p = prompt('تفضل بكتابة الرقم السري الجديد (4 أرقام على الأقل)')
     if (p && p.length >= 4) { localStorage.setItem(PIN_KEY, await hash(p)); alert('تم تغيير الرقم السري بنجاح') }
   }
   return (
     <div className="space-y-3">
+      <BackupCard d={d} dispatch={dispatch} />
       <div className="card p-4 space-y-2">
-        <div className="gold font-bold">نسخة احتياطية</div>
-        <p className="muted text-sm">بيانات حضرتك محفوظة على هذا الجهاز. ننصح بحفظ نسخة احتياطية بشكل دوري، والنسخة الأونلاين ستتوفر قريباً بإذن الله.</p>
+        <div className="gold font-bold">نسخة احتياطية على الجهاز</div>
+        <p className="muted text-sm">بيانات حضرتك محفوظة على هذا الجهاز. ننصح بحفظ نسخة ملف بشكل دوري أيضاً.</p>
         <button className="btn w-full" onClick={exportData}>تفضل بتنزيل نسخة</button>
         <label className="btn2 block text-center cursor-pointer">استرجاع نسخة<input type="file" accept=".json" hidden onChange={importData} /></label>
       </div>
@@ -211,6 +230,9 @@ function Settings({ d, dispatch, lock }) {
       </div>
       <div className="card p-4 space-y-2">
         <button className="btn2 w-full" onClick={changePin}>تغيير الرقم السري</button>
+        {bioSup ? <button className="btn2 w-full" onClick={toggleBio}>{bioState ? 'إيقاف الدخول بالبصمة أو الوجه' : 'تفعيل الدخول بالبصمة أو الوجه'}</button> : <div className="muted text-xs">الدخول بالبصمة غير متاح على هذا المتصفح أو الجهاز.</div>}
+        {bioNote && <div className="text-sm gold">{bioNote}</div>}
+        {bioSup && <div className="muted text-xs">البصمة وسيلة دخول مريحة فقط، وبيانات التطبيق لا تتشفر بها. الرقم السري يبقى كما هو.</div>}
         <button className="btn2 w-full" onClick={lock}>قفل التطبيق</button>
       </div>
       <Audit d={d} />
@@ -226,6 +248,7 @@ export default function App() {
   const [welcome, setWelcome] = useState(true)
   const doneWelcome = useCallback(() => setWelcome(false), [])
   const [d, dispatch] = useStore()
+  useAutoBackup(d)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
