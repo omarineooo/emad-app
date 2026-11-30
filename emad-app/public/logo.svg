@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".5" stop-color="#d9b44a"/><stop offset="1" stop-color="#8f6e1c"/></linearGradient>
+<radialGradient id="n" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#16294f"/><stop offset="1" stop-color="#070d1b"/></radialGradient></defs>
+<rect width="400" height="400" rx="72" fill="url(#n)"/>
+<g transform="translate(0,10)">
+<polygon points="299.0,289.0 101.0,289.0 101.0,91.0 299.0,91.0" fill="none" stroke="url(#g)" stroke-width="4"/>
+<polygon points="200.0,330.0 60.0,190.0 200.0,50.0 340.0,190.0" fill="none" stroke="url(#g)" stroke-width="4"/>
+<circle cx="200" cy="190" r="86" fill="none" stroke="url(#g)" stroke-width="1.8"/>
+<g fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round">
+<rect x="160" y="128" width="80" height="12" rx="3"/><rect x="160" y="240" width="80" height="12" rx="3"/>
+<path d="M168 140 V240 M232 140 V240"/><path d="M168 156 H232 M168 168 H232 M168 180 H232 M168 192 H232 M168 204 H232 M168 216 H232 M168 228 H232" stroke-width="2.2"/>
+<path d="M232 228 C270 232 280 262 250 276" stroke-width="2.6"/></g></g></svg>
